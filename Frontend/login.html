@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Recognizant — Login</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Recogni<span>zant</span></div>
+  </div>
+
+  <div class="centered-page">
+    <div class="card">
+      <h1>Welcome back</h1>
+      <p class="sub">Log in with your password or your face.</p>
+
+      <div class="tab-row">
+        <button id="tabPassword" class="active" onclick="switchTab('password')">Password</button>
+        <button id="tabFace" onclick="switchTab('face')">Face Recognition</button>
+      </div>
+
+      <!-- Password login -->
+      <div id="passwordPanel">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="your username" />
+
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" />
+
+        <button class="btn btn-block" onclick="loginWithPassword()">Log In</button>
+      </div>
+
+      <!-- Face login -->
+      <div id="facePanel" class="hidden">
+        <div class="camera-box">
+          <video id="video" autoplay playsinline></video>
+        </div>
+        <div class="capture-status" id="faceStatus">Camera off</div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn btn-secondary" style="flex:1" onclick="toggleCamera()">Start Camera</button>
+          <button class="btn" style="flex:1" onclick="loginWithFace()">Scan &amp; Log In</button>
+        </div>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+      <div class="success-msg" id="successMsg"></div>
+
+      <div class="link-row">
+        Don't have an account? <a onclick="location.href='/signup.html'">Sign up</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/camera.js"></script>
+  <script>
+    let stream = null;
+
+    function switchTab(tab) {
+      document.getElementById("tabPassword").classList.toggle("active", tab === "password");
+      document.getElementById("tabFace").classList.toggle("active", tab === "face");
+      document.getElementById("passwordPanel").classList.toggle("hidden", tab !== "password");
+      document.getElementById("facePanel").classList.toggle("hidden", tab !== "face");
+      clearMessages();
+    }
+
+    function clearMessages() {
+      document.getElementById("errorMsg").textContent = "";
+      document.getElementById("successMsg").textContent = "";
+    }
+
+    async function toggleCamera() {
+      const video = document.getElementById("video");
+      const status = document.getElementById("faceStatus");
+      if (stream) {
+        stopCamera(stream);
+        stream = null;
+        status.textContent = "Camera off";
+        return;
+      }
+      try {
+        stream = await startCamera(video);
+        status.textContent = "Camera on — position your face in frame";
+      } catch (e) {
+        status.textContent = "Could not access camera: " + e.message;
+      }
+    }
+
+    async function loginWithPassword() {
+      clearMessages();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      if (!username || !password) {
+        document.getElementById("errorMsg").textContent = "Enter both username and password.";
+        return;
+      }
+      const res = await fetch("/api/login/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        location.href = "/main.html";
+      } else {
+        document.getElementById("errorMsg").textContent = data.error || "Login failed.";
+      }
+    }
+
+    async function loginWithFace() {
+      clearMessages();
+      const video = document.getElementById("video");
+      if (!stream) {
+        document.getElementById("errorMsg").textContent = "Start the camera first.";
+        return;
+      }
+      const frame = captureFrame(video);
+      const res = await fetch("/api/login/face", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ face_frame: frame }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        document.getElementById("successMsg").textContent = `Recognized as ${data.username}. Redirecting...`;
+        setTimeout(() => (location.href = "/main.html"), 600);
+      } else {
+        document.getElementById("errorMsg").textContent = data.error || "Face not recognized.";
+      }
+    }
+  </script>
+</body>
+</html>

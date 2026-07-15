@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Recognizant — Main</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Recogni<span>zant</span></div>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <span id="welcomeMsg" style="color:var(--text-dim); font-size:0.85rem;"></span>
+      <button onclick="logout()">Log out</button>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    <div class="upload-panel">
+      <div>
+        <label>Upload a Photo</label>
+        <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+          Click to choose a photo
+          <input type="file" id="fileInput" accept="image/*" class="hidden" />
+        </div>
+      </div>
+
+      <div>
+        <label>Or Use Camera</label>
+        <div class="camera-box">
+          <video id="video" autoplay playsinline></video>
+        </div>
+        <div class="capture-status" id="cameraStatus">Camera off</div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn btn-secondary" style="flex:1" onclick="toggleCamera()">Start Camera</button>
+          <button class="btn" style="flex:1" onclick="captureFromCamera()">Capture &amp; Scan</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px; text-align:center;">
+      <img id="previewImg" class="hidden" style="max-height:220px; border-radius:10px; border:1px solid var(--border);" />
+      <div class="spinner" id="scanStatus"></div>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <div class="results-section hidden" id="resultsSection">
+      <h2>Similar Images</h2>
+      <div class="match-grid" id="matchGrid"></div>
+    </div>
+
+    <div class="proceed-row hidden" id="proceedRow">
+      <button class="btn" onclick="proceedToInformation()">Proceed to Information →</button>
+    </div>
+  </div>
+
+  <script src="/js/camera.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

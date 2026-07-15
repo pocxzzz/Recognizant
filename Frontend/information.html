@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Recognizant — Information</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Recogni<span>zant</span></div>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <button onclick="backToMain()">← Back to Main</button>
+      <button onclick="logout()">Log out</button>
+    </div>
+  </div>
+
+  <div class="info-wrap">
+    <div class="info-card">
+      <img id="infoImg" alt="Scanned image" />
+      <h2 style="margin-top:0; color:var(--text-dim); font-size:1rem;">Description</h2>
+      <div class="description" id="description">Loading...</div>
+    </div>
+  </div>
+
+  <script src="/js/information.js"></script>
+</body>
+</html>
